@@ -1,0 +1,20 @@
+active:
+  original_url: https://rubyonrails.org
+  slug: railsgo
+  clicks_count: 3
+  expires_at:
+  last_clicked_at: <%= 1.day.ago %>
+
+custom:
+  original_url: https://example.com/docs/getting-started
+  slug: docs_here
+  clicks_count: 1
+  expires_at: <%= 3.days.from_now %>
+  last_clicked_at:
+
+expired:
+  original_url: https://example.com/old-page
+  slug: oldlink
+  clicks_count: 7
+  expires_at: <%= 2.days.ago %>
+  last_clicked_at: <%= 3.days.ago %>

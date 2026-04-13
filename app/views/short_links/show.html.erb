@@ -1,0 +1,68 @@
+<% content_for :title, "#{@short_link.slug} · Short Link" %>
+<% short_url = @short_link.short_url(request.base_url) %>
+
+<div class="mx-auto max-w-3xl space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <p class="text-sm font-medium uppercase tracking-[0.22em] text-sky-600">Details</p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-900"><%= @short_link.slug %></h1>
+    </div>
+    <%= link_to "Back", root_path, class: "inline-flex items-center rounded-2xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-900" %>
+  </div>
+
+  <section class="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
+    <dl class="grid gap-6 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Original URL</dt>
+        <dd class="mt-2 break-all text-sky-700">
+          <%= link_to @short_link.original_url, @short_link.original_url, target: "_blank", rel: "noopener", class: "hover:underline" %>
+        </dd>
+      </div>
+      <div class="sm:col-span-2">
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Short URL</dt>
+        <dd class="mt-2 flex flex-wrap items-center gap-2 text-slate-900">
+          <%= link_to short_url, short_path(@short_link.slug), class: "font-medium hover:text-sky-700" %>
+          <button
+            type="button"
+            data-controller="copy"
+            data-copy-text-value="<%= short_url %>"
+            data-copy-default-label-value="Copy"
+            data-copy-copied-label-value="Copied"
+            data-action="click->copy#copy"
+            class="inline-flex items-center rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-900"
+          >
+            Copy
+          </button>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Clicks</dt>
+        <dd class="mt-2 text-2xl font-semibold text-slate-900"><%= @short_link.clicks_count %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Status</dt>
+        <dd class="mt-2">
+          <% if @short_link.expired? %>
+            <span class="rounded-full bg-rose-100 px-3 py-1 text-sm font-medium text-rose-700">Expired</span>
+          <% elsif @short_link.expires_at.present? %>
+            <span class="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-700">Scheduled to expire</span>
+          <% else %>
+            <span class="rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-700">Active</span>
+          <% end %>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Created at</dt>
+        <dd class="mt-2 text-slate-900"><%= @short_link.created_at.to_fs(:long) %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Expires at</dt>
+        <dd class="mt-2 text-slate-900"><%= @short_link.expires_at.present? ? @short_link.expires_at.to_fs(:long) : "Never" %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Last clicked at</dt>
+        <dd class="mt-2 text-slate-900"><%= @short_link.last_clicked_at.present? ? @short_link.last_clicked_at.to_fs(:long) : "Never" %></dd>
+      </div>
+    </dl>
+  </section>
+</div>

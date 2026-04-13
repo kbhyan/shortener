@@ -1,0 +1,118 @@
+<% content_for :title, "Short Links" %>
+
+<div class="space-y-8">
+  <section class="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
+    <div class="mb-6 flex flex-col gap-2">
+      <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Shrink a long URL into something shareable</h1>
+      <p class="max-w-2xl text-sm text-slate-600">
+        Paste a destination, optionally choose your own slug, and the app will generate a short link that tracks clicks.
+      </p>
+    </div>
+
+    <%= render "form", short_link: @short_link %>
+  </section>
+
+  <section class="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="text-xl font-semibold text-slate-900">Previously created links</h2>
+      </div>
+      <span class="inline-flex w-fit rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-600"><%= pluralize(@short_links.count, "link") %></span>
+    </div>
+
+    <% if @short_links.any? %>
+      <div class="overflow-x-auto">
+        <table class="min-w-full table-fixed border-separate border-spacing-0 text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <th class="w-[28%] border-b border-slate-200 py-3 pr-5">Destination</th>
+              <th class="w-[24%] border-b border-slate-200 px-5 py-3">Short URL</th>
+              <th class="w-[16%] border-b border-slate-200 px-5 py-3">Stats</th>
+              <th class="w-[20%] border-b border-slate-200 px-5 py-3">Timing</th>
+              <th class="w-[12%] border-b border-slate-200 py-3 pl-5 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="align-top text-slate-700">
+            <% @short_links.each do |short_link| %>
+              <% short_url = short_link.short_url(request.base_url) %>
+              <tr>
+                <td class="border-b border-slate-100 py-5 pr-5 last:border-b-0">
+                  <div class="space-y-2">
+                    <div class="text-lg font-semibold text-slate-900"><%= short_link.slug %></div>
+                    <%= link_to truncate(short_link.original_url, length: 68), short_link.original_url, target: "_blank", rel: "noopener", class: "block break-all text-sm leading-6 text-sky-700 hover:text-sky-800 hover:underline" %>
+                  </div>
+                </td>
+                <td class="border-b border-slate-100 px-5 py-5 last:border-b-0">
+                  <div class="space-y-3">
+                    <%= link_to short_url, short_path(short_link.slug), class: "block break-all font-medium text-slate-900 hover:text-sky-700" %>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"><%= short_link.slug %></span>
+                      <% if short_link.expired? %>
+                        <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-medium text-rose-700">Expired</span>
+                      <% elsif short_link.expires_at.present? %>
+                        <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700">Expires soon</span>
+                      <% else %>
+                        <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">Active</span>
+                      <% end %>
+                    </div>
+                  </div>
+                </td>
+                <td class="border-b border-slate-100 px-5 py-5 last:border-b-0">
+                  <dl class="space-y-3">
+                    <div>
+                      <dt class="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">Clicks</dt>
+                      <dd class="mt-1 text-2xl font-semibold leading-none text-slate-900"><%= short_link.clicks_count %></dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">Last clicked</dt>
+                      <dd class="mt-1 text-sm leading-6 text-slate-700"><%= short_link.last_clicked_at.present? ? short_link.last_clicked_at.to_fs(:long) : "Never" %></dd>
+                    </div>
+                  </dl>
+                </td>
+                <td class="border-b border-slate-100 px-5 py-5 last:border-b-0">
+                  <dl class="space-y-3">
+                    <div>
+                      <dt class="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">Created</dt>
+                      <dd class="mt-1 text-sm leading-6 text-slate-700"><%= short_link.created_at.to_fs(:long) %></dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs font-medium uppercase tracking-[0.14em] text-slate-500">Expires</dt>
+                      <dd class="mt-1 text-sm leading-6 text-slate-700"><%= short_link.expires_at.present? ? short_link.expires_at.to_fs(:long) : "Never" %></dd>
+                    </div>
+                  </dl>
+                </td>
+                <td class="border-b border-slate-100 py-5 pl-5 text-right last:border-b-0">
+                  <details class="group relative inline-block text-left">
+                    <summary class="inline-flex cursor-pointer list-none items-center rounded-xl border border-slate-300 px-4 py-2.5 font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-900">
+                      Actions
+                      <span class="ml-2 text-xs text-slate-400 transition group-open:rotate-180">▾</span>
+                    </summary>
+                    <div class="absolute right-0 z-10 mt-2 w-44 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
+                      <%= link_to "View", short_link_path(short_link), class: "block px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-50 hover:text-slate-900" %>
+                      <button
+                        type="button"
+                        data-controller="copy"
+                        data-copy-text-value="<%= short_url %>"
+                        data-copy-default-label-value="Copy"
+                        data-copy-copied-label-value="Copied"
+                        data-action="click->copy#copy"
+                        class="block w-full px-4 py-3 text-left text-sm text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
+                      >
+                        Copy
+                      </button>
+                      <%= button_to "Delete", short_link_path(short_link), method: :delete, form: { data: { turbo_confirm: "Delete this short link?" } }, class: "block w-full px-4 py-3 text-left text-sm text-rose-700 transition hover:bg-rose-50" %>
+                    </div>
+                  </details>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center text-sm text-slate-600">
+        Your first short link will show up here.
+      </div>
+    <% end %>
+  </section>
+</div>
