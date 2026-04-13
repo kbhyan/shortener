@@ -1,7 +1,7 @@
 <% content_for :title, "#{@short_link.slug} · Short Link" %>
 <% short_url = @short_link.short_url(request.base_url) %>
 
-<div class="mx-auto max-w-3xl space-y-6">
+<div class="mx-auto max-w-4xl space-y-6">
   <div class="flex items-center justify-between gap-4">
     <div>
       <p class="text-sm font-medium uppercase tracking-[0.22em] text-sky-600">Details</p>
@@ -13,13 +13,13 @@
   <section class="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
     <dl class="grid gap-6 sm:grid-cols-2">
       <div class="sm:col-span-2">
-        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Original URL</dt>
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Destination</dt>
         <dd class="mt-2 break-all text-sky-700">
-          <%= link_to @short_link.original_url, @short_link.original_url, target: "_blank", rel: "noopener", class: "hover:underline" %>
+          <%= link_to @short_link.original_url, @short_link.original_url, target: :blank, rel: "noopener", class: "hover:underline" %>
         </dd>
       </div>
       <div class="sm:col-span-2">
-        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Short URL</dt>
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Short Link</dt>
         <dd class="mt-2 flex flex-wrap items-center gap-2 text-slate-900">
           <%= link_to short_url, short_path(@short_link.slug), class: "font-medium hover:text-sky-700" %>
           <button
@@ -34,6 +34,10 @@
             Copy
           </button>
         </dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Slug</dt>
+        <dd class="mt-2 text-slate-900"><%= @short_link.slug %></dd>
       </div>
       <div>
         <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Clicks</dt>
@@ -52,15 +56,15 @@
         </dd>
       </div>
       <div>
-        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Created at</dt>
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Created At</dt>
         <dd class="mt-2 text-slate-900"><%= @short_link.created_at.to_fs(:long) %></dd>
       </div>
       <div>
-        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Expires at</dt>
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Expires At</dt>
         <dd class="mt-2 text-slate-900"><%= @short_link.expires_at.present? ? @short_link.expires_at.to_fs(:long) : "Never" %></dd>
       </div>
-      <div>
-        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Last clicked at</dt>
+      <div class="sm:col-span-2">
+        <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Last Clicked At</dt>
         <dd class="mt-2 text-slate-900"><%= @short_link.last_clicked_at.present? ? @short_link.last_clicked_at.to_fs(:long) : "Never" %></dd>
       </div>
     </dl>
