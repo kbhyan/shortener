@@ -21,16 +21,15 @@
       <header class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <%= link_to root_path, class: "inline-flex items-center gap-3 text-slate-900" do %>
-            <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-600 text-lg font-semibold text-white">S</span>
+            <span class="flex h-15 w-15 items-center justify-center rounded-2xl bg-sky-600 text-3xl font-semibold text-white">S</span>
             <span>
-              <span class="block text-sm font-medium uppercase tracking-[0.24em] text-sky-600">Rails URL Shortener</span>
-              <span class="block text-2xl font-semibold tracking-tight">Short Links</span>
+              <span class="block text-xl bold font-bold uppercase tracking-[0.24em] text-sky-600">Shortener</span>
+              <p class="max-w-xl text-sm text-slate-600">
+                Create readable short URLs, redirect quickly, and track clicks.
+              </p>
             </span>
           <% end %>
         </div>
-        <p class="max-w-xl text-sm text-slate-600">
-          Create readable short URLs, redirect quickly, and track clicks.
-        </p>
       </header>
 
       <% flash.each do |type, message| %>
