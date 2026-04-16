@@ -1,7 +1,12 @@
+# Application name used by Kamal to group containers and resources.
 service: shortener
+# Container image name pushed to and pulled from the registry.
+# convention is <dockerhub-username>/<app-name>
 image: <dockerhub-username>/shortener
+# Rails asset output path inside the container.
 asset_path: /rails/public/assets
 
+# Deployment roles and the hosts assigned to each role.
 servers:
   web:
     hosts:
@@ -11,16 +16,22 @@ servers:
       - <server-ip-address-or-hostname>
     cmd: bundle exec sidekiq
 
+# Reverse proxy and TLS settings exposed to the public internet.
 proxy:
   ssl: true
   hosts:
     - <domain-name>
 
+# Registry credentials used when publishing and pulling images, default is Docker Hub
+# Get the password from https://app.docker.com/accounts/<dockerhub-username>/settings/personal-access-tokens
 registry:
   username: <dockerhub-username>
   password:
    - KAMAL_REGISTRY_PASSWORD
 
+# Runtime environment variables for the app container.
+# `clear`: non secret values that will be set directly on the container.
+# `secret`: sensitive values that will be read from `.kamal/secrets` and injected into the container at runtime.
 env:
   clear:
     DB_HOST: shortener-db
@@ -31,19 +42,27 @@ env:
     - DB_USERNAME
     - DB_PASSWORD
 
+# Persist uploaded files across releases.
 volumes:
   - "shortener_storage:/rails/storage"
 
+# Build configuration for creating the production image.
+# The build will be performed on the remote server.
+# If you want to build locally, remove the `remote` key and its value.
 builder:
   arch: amd64
   remote: ssh://root@<build-server-ip-address>
   args:
     RUBY_VERSION: 4.0.2
 
+# Side services managed alongside the app.
+# These containers are created one time when you run `kamal setup` and will persist across releases.
+# They are ideal for databases, caches, and other stateful services.
 accessories:
   db:
     image: postgres:18
     host: <server-ip-address-or-hostname>
+    # Bind only on localhost so Postgres is not exposed publicly.
     port: "127.0.0.1:5432:5432"
     env:
       secret:
@@ -55,10 +74,13 @@ accessories:
   redis:
     image: redis:8.6
     host: <server-ip-address-or-hostname>
+    # Bind only on localhost so Redis is not exposed publicly.
     port: "127.0.0.1:6379:6379"
     directories:
       - shortener_redis_data:/data
 
+# Handy Kamal shortcuts for common operational tasks.
+# For example: `kamal console` will open a Rails console on the server.
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
   shell: app exec --interactive --reuse "bash"
